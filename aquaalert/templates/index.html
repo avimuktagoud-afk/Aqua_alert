@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}AquaAlert – Hyderabad Water Map{% endblock %}
+
+{% block content %}
+<div class="hero-strip">
+  <div style="max-width:1200px;margin:0 auto;position:relative;z-index:1;">
+    <h1>💧 Hyderabad Water Supply<br>Complaint Map</h1>
+    <p>Real-time tracking of water supply issues across all GHMC wards</p>
+    <div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;">
+      <a href="/report" class="btn-primary-custom"><i class="bi bi-plus-circle me-2"></i>Report an Issue</a>
+      <a href="/track"  class="btn-outline-custom" style="border-color:rgba(255,255,255,.5);color:white;">
+        <i class="bi bi-search me-2"></i>Track My Complaint
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- Stat Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="stat-card blue">
+        <div class="stat-num">{{ total }}</div>
+        <div class="stat-label">Total Complaints</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card orange">
+        <div class="stat-num">{{ pending }}</div>
+        <div class="stat-label">Pending / Active</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card green">
+        <div class="stat-num">{{ resolved }}</div>
+        <div class="stat-label">Resolved</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Ward Heatmap -->
+    <div class="col-lg-6">
+      <div class="card-box">
+        <div class="section-title"><i class="bi bi-bar-chart-fill" style="color:var(--teal);"></i> Ward-wise Complaints</div>
+        {% if ward_data %}
+          {% set max_val = ward_data[0].total %}
+          {% for row in ward_data %}
+          <div class="ward-row">
+            <div class="ward-name">{{ row.ward }}</div>
+            <div class="ward-bar-wrap">
+              <div class="ward-bar" style="width:{{ (row.total / max_val * 100)|int }}%"></div>
+            </div>
+            <div class="ward-count">{{ row.total }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:var(--muted);text-align:center;padding:2rem;">No complaints yet. Be the first to report!</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Issue Types + Quick Info -->
+    <div class="col-lg-6">
+      <div class="card-box mb-4">
+        <div class="section-title"><i class="bi bi-exclamation-triangle-fill" style="color:var(--accent);"></i> Issue Categories</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;">
+          {% set categories = [
+            ("No Supply",        "bi-x-circle",        "#E74C3C"),
+            ("Low Pressure",     "bi-arrow-down-circle","#E67E22"),
+            ("Contaminated",     "bi-biohazard",        "#8E44AD"),
+            ("Pipeline Leakage", "bi-pipe",             "#2980B9")
+          ] %}
+          {% for name, icon, color in categories %}
+          <div style="background:#F8FCFF;border-radius:12px;padding:1rem;border-left:3px solid {{ color }};">
+            <i class="bi {{ icon }}" style="color:{{ color }};font-size:1.3rem;"></i>
+            <div style="font-weight:600;font-size:.85rem;margin-top:.4rem;color:var(--dark);">{{ name }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title"><i class="bi bi-telephone-fill" style="color:var(--success);"></i> Emergency Contacts</div>
+        <table style="width:100%;font-size:.9rem;">
+          <tr style="border-bottom:1px solid #EEF4F8;">
+            <td style="padding:.6rem 0;color:var(--muted);">HMWSSB Helpline</td>
+            <td style="font-weight:700;color:var(--blue);">155313</td>
+          </tr>
+          <tr style="border-bottom:1px solid #EEF4F8;">
+            <td style="padding:.6rem 0;color:var(--muted);">24×7 Control Room</td>
+            <td style="font-weight:700;color:var(--blue);">040-23747000</td>
+          </tr>
+          <tr>
+            <td style="padding:.6rem 0;color:var(--muted);">GHMC Complaints</td>
+            <td style="font-weight:700;color:var(--blue);">1800-425-0011</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

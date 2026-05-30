@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – AquaAlert{% endblock %}
+
+{% block content %}
+<div class="hero-strip" style="padding:2rem 2rem 1.8rem;">
+  <div style="max-width:1200px;margin:0 auto;position:relative;z-index:1;">
+    <h1 style="font-size:2rem;">⚙️ Officer Dashboard</h1>
+    <p>View and manage all water supply complaints across Hyderabad</p>
+  </div>
+</div>
+
+<div class="page">
+
+  {% set status_map = {
+    'Received':    ('s-received',   'bi-clock-fill'),
+    'Assigned':    ('s-assigned',   'bi-person-check-fill'),
+    'In Progress': ('s-inprogress', 'bi-tools'),
+    'Resolved':    ('s-resolved',   'bi-check-circle-fill')
+  } %}
+
+  <!-- Summary Row -->
+  {% set counts = {'Received':0,'Assigned':0,'In Progress':0,'Resolved':0} %}
+  {% for c in complaints %}
+    {% if c.status in counts %}{% set _ = counts.update({c.status: counts[c.status]+1}) %}{% endif %}
+  {% endfor %}
+  <div class="row g-3 mb-4">
+    {% for label, col in [('Received','blue'),('Assigned','blue'),('In Progress','orange'),('Resolved','green')] %}
+    <div class="col-6 col-md-3">
+      <div class="stat-card {{ col }}">
+        <div class="stat-num">{{ counts.get(label,0) }}</div>
+        <div class="stat-label">{{ label }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="card-box mb-3" style="padding:1rem 1.5rem;">
+    <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
+      <span style="font-weight:600;color:var(--blue);font-size:.9rem;">Filter:</span>
+      <div id="filter-btns" style="display:flex;gap:.5rem;flex-wrap:wrap;">
+        {% for f in ['All','Received','Assigned','In Progress','Resolved'] %}
+        <button onclick="filterTable('{{ f }}')" class="filter-btn {% if f=='All' %}active{% endif %}"
+                data-filter="{{ f }}">{{ f }}</button>
+        {% endfor %}
+      </div>
+      <div style="margin-left:auto;">
+        <input type="text" id="search-input" class="form-control" placeholder="Search name / area / ID…"
+               style="width:220px;font-size:.85rem;" oninput="searchTable()"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card-box" style="padding:0;overflow:hidden;">
+    <div style="overflow-x:auto;">
+      <table id="main-table" style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr style="background:var(--blue);color:white;">
+            {% for h in ['ID','Name','Ward','Area','Issue','Submitted','Status','Action'] %}
+            <th style="padding:.9rem 1rem;font-family:'Syne',sans-serif;font-size:.8rem;font-weight:700;
+                       text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;">{{ h }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in complaints %}
+          {% set sclass, sicon = status_map.get(c.status, ('s-received','bi-clock-fill')) %}
+          <tr class="complaint-row" data-status="{{ c.status }}"
+              style="border-bottom:1px solid #EEF4F8;transition:background .15s;">
+            <td style="padding:.85rem 1rem;font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem;color:var(--teal);">
+              #{{ c.complaint_id }}
+            </td>
+            <td style="padding:.85rem 1rem;font-size:.88rem;">{{ c.name }}</td>
+            <td style="padding:.85rem 1rem;font-size:.88rem;">{{ c.ward }}</td>
+            <td style="padding:.85rem 1rem;font-size:.85rem;color:var(--muted);">{{ c.area }}</td>
+            <td style="padding:.85rem 1rem;font-size:.85rem;">{{ c.issue_type }}</td>
+            <td style="padding:.85rem 1rem;font-size:.8rem;color:var(--muted);white-space:nowrap;">
+              {{ c.created_at.strftime('%d %b %Y') }}
+            </td>
+            <td style="padding:.85rem 1rem;">
+              <span class="status-badge {{ sclass }}">
+                <i class="bi {{ sicon }}"></i> {{ c.status }}
+              </span>
+            </td>
+            <td style="padding:.85rem 1rem;">
+              <form method="POST" action="/update_status/{{ c.complaint_id }}" style="display:flex;gap:.4rem;">
+                <select name="status" class="form-select" style="font-size:.8rem;padding:.3rem .6rem;width:auto;">
+                  {% for s in ['Received','Assigned','In Progress','Resolved'] %}
+                  <option value="{{ s }}" {% if c.status==s %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" style="background:var(--teal);color:white;border:none;border-radius:8px;
+                        padding:.3rem .7rem;font-size:.8rem;cursor:pointer;white-space:nowrap;">
+                  Update
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if not complaints %}
+      <div style="text-align:center;padding:3rem;color:var(--muted);">
+        <i class="bi bi-inbox" style="font-size:2.5rem;"></i>
+        <p style="margin-top:.8rem;">No complaints yet.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block head %}
+<style>
+  .filter-btn {
+    background:white; border:1.5px solid #D5E8F0; border-radius:20px;
+    padding:.3rem .9rem; font-size:.82rem; font-weight:600;
+    color:var(--muted); cursor:pointer; transition:all .2s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background:var(--blue); color:white; border-color:var(--blue);
+  }
+  #main-table tbody tr:hover { background:#F5FBFF; }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function filterTable(f) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`[data-filter="${f}"]`).classList.add('active');
+    document.querySelectorAll('.complaint-row').forEach(row => {
+      row.style.display = (f === 'All' || row.dataset.status === f) ? '' : 'none';
+    });
+  }
+  function searchTable() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    document.querySelectorAll('.complaint-row').forEach(row => {
+      row.style.display = row.innerText.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+</script>
+{% endblock %}

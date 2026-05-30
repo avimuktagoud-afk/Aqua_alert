@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}AquaAlert Hyderabad{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"/>
+  <style>
+    :root {
+      --blue:    #0A3D62;
+      --teal:    #0ABDE3;
+      --sky:     #C8F4FF;
+      --accent:  #F39C12;
+      --danger:  #E74C3C;
+      --success: #1ABC9C;
+      --bg:      #F0F8FF;
+      --white:   #FFFFFF;
+      --dark:    #0D1B2A;
+      --muted:   #5D7A8A;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--blue);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky; top:0; z-index:100;
+      box-shadow: 0 2px 20px rgba(10,61,98,.4);
+    }
+    .nav-brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--white);
+      text-decoration: none;
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .nav-brand .drop { color: var(--teal); }
+    .nav-links { display: flex; gap: .5rem; }
+    .nav-links a {
+      font-family: 'DM Sans', sans-serif;
+      font-size: .88rem;
+      font-weight: 500;
+      color: rgba(255,255,255,.75);
+      text-decoration: none;
+      padding: .45rem .9rem;
+      border-radius: 8px;
+      transition: all .2s;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--white);
+      background: rgba(255,255,255,.12);
+    }
+
+    /* ── PAGE WRAPPER ── */
+    .page { padding: 2.5rem 2rem; max-width: 1200px; margin: 0 auto; }
+
+    /* ── HERO STRIP ── */
+    .hero-strip {
+      background: linear-gradient(135deg, var(--blue) 0%, #1A5276 100%);
+      color: white;
+      padding: 3rem 2rem 2.5rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-strip::before {
+      content:'';
+      position:absolute; top:-60px; right:-60px;
+      width:300px; height:300px;
+      border-radius:50%;
+      background: rgba(10,189,227,.15);
+    }
+    .hero-strip::after {
+      content:'';
+      position:absolute; bottom:-80px; left:20%;
+      width:200px; height:200px;
+      border-radius:50%;
+      background: rgba(10,189,227,.08);
+    }
+    .hero-strip h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .hero-strip p { color: rgba(255,255,255,.75); font-size:1rem; margin-top:.5rem; }
+
+    /* ── STAT CARDS ── */
+    .stat-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(10,61,98,.08);
+      border-top: 4px solid transparent;
+      transition: transform .2s;
+    }
+    .stat-card:hover { transform: translateY(-4px); }
+    .stat-card.blue   { border-color: var(--teal); }
+    .stat-card.orange { border-color: var(--accent); }
+    .stat-card.green  { border-color: var(--success); }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--blue);
+    }
+    .stat-label { font-size: .85rem; color: var(--muted); margin-top:.3rem; }
+
+    /* ── CARDS ── */
+    .card-box {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 24px rgba(10,61,98,.07);
+      border: 1px solid rgba(10,61,98,.06);
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: .5rem;
+    }
+
+    /* ── WARD TABLE ── */
+    .ward-row { display:flex; align-items:center; gap:1rem; margin-bottom:.8rem; }
+    .ward-name { min-width:140px; font-weight:500; font-size:.9rem; color:var(--dark); }
+    .ward-bar-wrap { flex:1; background:#E8F4F8; border-radius:30px; height:10px; overflow:hidden; }
+    .ward-bar { height:100%; border-radius:30px; background:linear-gradient(90deg,var(--teal),var(--blue)); transition:width .6s; }
+    .ward-count { min-width:40px; text-align:right; font-size:.85rem; font-weight:600; color:var(--blue); }
+
+    /* ── STATUS BADGE ── */
+    .status-badge {
+      display:inline-flex; align-items:center; gap:.35rem;
+      padding:.3rem .75rem; border-radius:20px;
+      font-size:.8rem; font-weight:600;
+    }
+    .s-received   { background:#FEF9E7; color:#D68910; }
+    .s-assigned   { background:#EBF5FB; color:#1A5276; }
+    .s-inprogress { background:#E8F8F5; color:#1E8449; }
+    .s-resolved   { background:#EAFAF1; color:#1ABC9C; }
+
+    /* ── FORM STYLES ── */
+    .form-label { font-weight:500; font-size:.9rem; color:var(--blue); margin-bottom:.4rem; }
+    .form-control, .form-select {
+      border: 1.5px solid #D5E8F0;
+      border-radius:10px;
+      padding:.65rem 1rem;
+      font-size:.95rem;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(10,189,227,.15);
+      outline:none;
+    }
+
+    /* ── BUTTONS ── */
+    .btn-primary-custom {
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: .7rem 2rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+      cursor: pointer;
+      transition: all .2s;
+      text-decoration: none; display:inline-block;
+    }
+    .btn-primary-custom:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(10,189,227,.4);
+      color:white;
+    }
+    .btn-outline-custom {
+      background: transparent;
+      color: var(--blue);
+      border: 2px solid var(--blue);
+      border-radius: 10px;
+      padding: .65rem 1.8rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size:.9rem;
+      cursor:pointer;
+      transition:all .2s;
+      text-decoration:none; display:inline-block;
+    }
+    .btn-outline-custom:hover {
+      background: var(--blue); color:white;
+    }
+
+    /* ── ALERTS ── */
+    .alert-success-custom {
+      background: #EAFAF1; border-left:4px solid var(--success);
+      color:#1E8449; padding:1rem 1.2rem; border-radius:10px;
+      font-weight:500; margin-bottom:1.5rem;
+    }
+
+    /* ── TIMELINE ── */
+    .timeline { position:relative; padding-left:2rem; }
+    .timeline::before {
+      content:''; position:absolute; left:.6rem; top:0; bottom:0;
+      width:2px; background:linear-gradient(to bottom,var(--teal),var(--blue));
+    }
+    .tl-step { position:relative; margin-bottom:1.5rem; }
+    .tl-dot {
+      position:absolute; left:-2rem; top:.2rem;
+      width:14px; height:14px; border-radius:50%;
+      background:var(--teal); border:3px solid white;
+      box-shadow:0 0 0 2px var(--teal);
+    }
+    .tl-dot.done { background:var(--success); box-shadow:0 0 0 2px var(--success); }
+    .tl-dot.pending { background:#DDD; box-shadow:0 0 0 2px #DDD; }
+    .tl-label { font-weight:600; font-size:.9rem; color:var(--dark); }
+    .tl-sub { font-size:.8rem; color:var(--muted); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--blue); color:rgba(255,255,255,.6);
+      text-align:center; padding:1.2rem;
+      font-size:.85rem; margin-top:4rem;
+    }
+    footer span { color:var(--teal); }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-brand">
+    <i class="bi bi-droplet-fill drop"></i> AquaAlert
+  </a>
+  <div class="nav-links">
+    <a href="/"          {% if request.endpoint=='index'     %}class="active"{% endif %}>🗺 Heatmap</a>
+    <a href="/report"    {% if request.endpoint=='report'    %}class="active"{% endif %}>📋 Report</a>
+    <a href="/track"     {% if request.endpoint=='track'     %}class="active"{% endif %}>🔍 Track</a>
+    <a href="/dashboard" {% if request.endpoint=='dashboard' %}class="active"{% endif %}>⚙️ Dashboard</a>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div style="max-width:1200px;margin:.8rem auto;padding:0 2rem;">
+      {% for cat, msg in messages %}
+        <div class="alert-success-custom"><i class="bi bi-check-circle-fill me-2"></i>{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<footer>
+  Built with 💧 for <span>Hyderabad</span> · AquaAlert CivicTech Hackathon 2024
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

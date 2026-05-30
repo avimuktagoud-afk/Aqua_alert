@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Track Complaint – AquaAlert{% endblock %}
+
+{% block content %}
+<div class="hero-strip" style="padding:2rem 2rem 1.8rem;">
+  <div style="max-width:1200px;margin:0 auto;position:relative;z-index:1;">
+    <h1 style="font-size:2rem;">🔍 Track Your Complaint</h1>
+    <p>Enter your complaint ID to see real-time status updates</p>
+  </div>
+</div>
+
+<div class="page" style="max-width:680px;">
+
+  <!-- Search Box -->
+  <div class="card-box mb-4">
+    <div class="section-title"><i class="bi bi-search" style="color:var(--teal);"></i> Enter Complaint ID</div>
+    <form method="POST" action="/track" style="display:flex;gap:.8rem;">
+      <input type="text" name="cid" class="form-control" placeholder="e.g. A1B2C3D4"
+             value="{{ request.form.get('cid','') or request.args.get('cid','') }}"
+             style="font-family:'Syne',sans-serif;font-weight:700;letter-spacing:.1em;text-transform:uppercase;"/>
+      <button type="submit" class="btn-primary-custom" style="white-space:nowrap;">
+        <i class="bi bi-search me-1"></i> Track
+      </button>
+    </form>
+  </div>
+
+  <!-- Result -->
+  {% if searched %}
+    {% if complaint %}
+
+    {% set status_map = {
+      'Received':    ('s-received',   'bi-clock-fill',           'Received'),
+      'Assigned':    ('s-assigned',   'bi-person-check-fill',    'Assigned'),
+      'In Progress': ('s-inprogress', 'bi-tools',                'In Progress'),
+      'Resolved':    ('s-resolved',   'bi-check-circle-fill',    'Resolved')
+    } %}
+    {% set sclass, sicon, slabel = status_map.get(complaint.status, ('s-received','bi-clock-fill','Received')) %}
+
+    <div class="card-box mb-4">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+        <div>
+          <div style="font-size:.8rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Complaint ID</div>
+          <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--blue);">
+            #{{ complaint.complaint_id }}
+          </div>
+        </div>
+        <span class="status-badge {{ sclass }}" style="font-size:.9rem;padding:.5rem 1rem;">
+          <i class="bi {{ sicon }}"></i> {{ slabel }}
+        </span>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-6">
+          <div style="font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;">Name</div>
+          <div style="font-weight:500;">{{ complaint.name }}</div>
+        </div>
+        <div class="col-6">
+          <div style="font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;">Ward</div>
+          <div style="font-weight:500;">{{ complaint.ward }}</div>
+        </div>
+        <div class="col-6">
+          <div style="font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;">Area</div>
+          <div style="font-weight:500;">{{ complaint.area }}</div>
+        </div>
+        <div class="col-6">
+          <div style="font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;">Issue Type</div>
+          <div style="font-weight:500;">{{ complaint.issue_type }}</div>
+        </div>
+        <div class="col-12">
+          <div style="font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;">Details</div>
+          <div style="font-weight:400;color:var(--dark);">{{ complaint.details or '—' }}</div>
+        </div>
+        <div class="col-12">
+          <div style="font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;">Submitted On</div>
+          <div style="font-weight:400;">{{ complaint.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="section-title" style="margin-bottom:1rem;"><i class="bi bi-activity" style="color:var(--teal);"></i> Progress</div>
+      <div class="timeline">
+        {% set steps = ['Received','Assigned','In Progress','Resolved'] %}
+        {% set order = {'Received':0,'Assigned':1,'In Progress':2,'Resolved':3} %}
+        {% set cur_order = order.get(complaint.status, 0) %}
+        {% for step in steps %}
+          {% set si = loop.index0 %}
+          <div class="tl-step">
+            <div class="tl-dot {% if si < cur_order %}done{% elif si == cur_order %}{% else %}pending{% endif %}"></div>
+            <div class="tl-label" style="color:{% if si <= cur_order %}var(--dark){% else %}var(--muted){% endif %}">{{ step }}</div>
+            {% if si == cur_order %}
+              <div class="tl-sub">← Current status</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+    </div>
+
+    {% else %}
+    <div class="card-box" style="text-align:center;padding:3rem;">
+      <i class="bi bi-emoji-frown" style="font-size:3rem;color:var(--muted);"></i>
+      <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;margin-top:1rem;color:var(--blue);">
+        Complaint Not Found
+      </div>
+      <p style="color:var(--muted);margin-top:.5rem;">No complaint found with that ID. Please check and try again.</p>
+      <a href="/report" class="btn-primary-custom" style="margin-top:1.5rem;">Report a New Issue</a>
+    </div>
+    {% endif %}
+  {% endif %}
+
+</div>
+{% endblock %}
