@@ -9,7 +9,7 @@ app.secret_key = "aquaalert_secret_2024"
 DB_CONFIG = {
     "host": "localhost",
     "user": "root",
-    "password": "",  # Change to your MySQL password
+    "password": "root",  # Change to your MySQL password
     "database": "aquaalert_db"
 }
 
