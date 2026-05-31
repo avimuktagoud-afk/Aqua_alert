@@ -1,8 +1,3 @@
--- AquaAlert Hyderabad Database Setup
--- Run this in MySQL before starting the app
-
-CREATE DATABASE IF NOT EXISTS aquaalert_db;
-USE aquaalert_db;
 
 CREATE TABLE IF NOT EXISTS complaints (
     id           INT AUTO_INCREMENT PRIMARY KEY,
