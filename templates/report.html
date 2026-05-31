@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Report Issue – AquaAlert{% endblock %}
+
+{% block content %}
+<div class="hero-strip" style="padding:2rem 2rem 1.8rem;">
+  <div style="max-width:1200px;margin:0 auto;position:relative;z-index:1;">
+    <h1 style="font-size:2rem;">📋 Report a Water Issue</h1>
+    <p>Your complaint will be logged and forwarded to the HMWSSB ward officer</p>
+  </div>
+</div>
+
+<div class="page" style="max-width:760px;">
+  <div class="card-box">
+    <div class="section-title"><i class="bi bi-pencil-square" style="color:var(--teal);"></i> Complaint Details</div>
+
+    <form method="POST" action="/report">
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Your Name *</label>
+          <input type="text" name="name" class="form-control" placeholder="e.g. Ramesh Kumar" required/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" name="phone" class="form-control" placeholder="10-digit mobile number"/>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Ward / Zone *</label>
+          <select name="ward" class="form-select" required>
+            <option value="" disabled selected>Select your ward</option>
+            {% set wards = [
+              "Ameerpet","Banjara Hills","Begumpet","Bowenpally","Charminar",
+              "Dilsukhnagar","Gachibowli","Himayathnagar","Jubilee Hills","Khairatabad",
+              "Kukatpally","LB Nagar","Madhapur","Malakpet","Maredpally",
+              "Mehdipatnam","Musheerabad","Nampally","Nawab Saheb Kunta","Old City",
+              "Quthbullapur","Rajendranagar","Saroornagar","Secunderabad","Serilingampally",
+              "Shaikpet","Trimulgherry","Uppal","Vengalrao Nagar","Yousufguda"
+            ] %}
+            {% for w in wards %}
+              <option value="{{ w }}">{{ w }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Area / Colony *</label>
+          <input type="text" name="area" class="form-control" placeholder="e.g. KPHB Phase 3" required/>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Issue Type *</label>
+        <div class="row g-2" id="issue-btns">
+          {% set issues = [
+            ("No Supply",        "bi-x-circle-fill",   "#E74C3C"),
+            ("Low Pressure",     "bi-arrow-down-circle-fill","#E67E22"),
+            ("Contaminated",     "bi-biohazard",        "#8E44AD"),
+            ("Pipeline Leakage", "bi-pipe-fill",        "#2980B9")
+          ] %}
+          {% for label, icon, color in issues %}
+          <div class="col-6 col-md-3">
+            <input type="radio" name="issue" id="iss_{{ loop.index }}" value="{{ label }}" class="d-none issue-radio" required/>
+            <label for="iss_{{ loop.index }}" class="issue-label" style="--c:{{ color }}">
+              <i class="bi {{ icon }}" style="font-size:1.4rem;color:{{ color }};"></i>
+              <span>{{ label }}</span>
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label">Description</label>
+        <textarea name="details" class="form-control" rows="3"
+          placeholder="Describe the issue in detail (since when, how severe, etc.)"></textarea>
+      </div>
+
+      <button type="submit" class="btn-primary-custom w-100">
+        <i class="bi bi-send-fill me-2"></i> Submit Complaint
+      </button>
+
+    </form>
+  </div>
+
+  <div style="text-align:center;margin-top:1.5rem;color:var(--muted);font-size:.88rem;">
+    Already have a complaint? <a href="/track" style="color:var(--teal);font-weight:600;">Track it here →</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block head %}
+<style>
+  .issue-label {
+    display:flex; flex-direction:column; align-items:center; gap:.5rem;
+    padding:1rem .5rem; border-radius:12px;
+    border:2px solid #E0EEF4; cursor:pointer;
+    font-size:.82rem; font-weight:600; text-align:center;
+    transition:all .2s; background:white;
+  }
+  .issue-radio:checked + .issue-label {
+    border-color: var(--c);
+    background: color-mix(in srgb, var(--c) 8%, white);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 15%, transparent);
+  }
+  .issue-label:hover { border-color: var(--c); transform:translateY(-2px); }
+</style>
+{% endblock %}
