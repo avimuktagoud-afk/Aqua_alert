@@ -1,0 +1,57 @@
+# ── AquaAlert .dockerignore ──────────────────────────────────────
+# Keeps Docker build context lean and prevents secrets from leaking
+# into the image layer.
+# ────────────────────────────────────────────────────────────────
+
+# Secrets — NEVER bake these into an image
+.env
+.env.local
+.env.*.local
+*.secret
+
+# Python cache / bytecode
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Version control
+.git/
+.gitignore
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Logs & local databases
+*.log
+logs/
+*.db
+*.sqlite3
+
+# Test / coverage artefacts
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Docs and meta files (not needed at runtime)
+README.md
+CHANGELOG.md
+SECURITY.md
+CODE_OF_CONDUCT.md
+.editorconfig
+
+# Docker files themselves (avoid recursive context)
+Dockerfile
+.dockerignore
