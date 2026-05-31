@@ -1,5 +1,8 @@
 # AquaAlert 💧
 
+## 🌐 Live Demo
+https://trishamaniar-aquaalert.hf.space
+
 ## Overview
 
 AquaAlert is a smart water quality monitoring and alert system designed to ensure safe and clean water usage. The system continuously monitors water parameters such as pH, turbidity, temperature, and water level, providing real-time alerts when abnormal conditions are detected.
