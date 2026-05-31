@@ -36,7 +36,7 @@ Then open: **http://127.0.0.1:5000**
 
 ---
 
-## 📄 Pages
+## Pages
 
 | URL          | Page                        |
 |--------------|-----------------------------|
@@ -55,7 +55,7 @@ Then open: **http://127.0.0.1:5000**
 
 ---
 
-## 💡 Features
+## features
 - Citizens report water issues with ward/area details
 - Auto-generated unique complaint ID
 - Real-time status tracking (Received → Assigned → In Progress → Resolved)
@@ -65,4 +65,4 @@ Then open: **http://127.0.0.1:5000**
 
 ---
 
-Built for **Hyderabad CivicTech Hackathon 2024** 🏆
+Built for **Hyderabad CivicTech Hackathon 2024** 
