@@ -3,7 +3,7 @@
 
 ---
 
-## 🚀 Setup Instructions
+##  Setup Instructions
 
 ### Step 1 – Install Python packages
 ```
