@@ -68,15 +68,24 @@
           {% set sclass, sicon = status_map.get(c.status, ('s-received','bi-clock-fill')) %}
           <tr class="complaint-row" data-status="{{ c.status }}"
               style="border-bottom:1px solid #EEF4F8;transition:background .15s;">
-            <td style="padding:.85rem 1rem;font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem;color:var(--teal);">
-              #{{ c.complaint_id }}
+            <td style="padding:.85rem 1rem;">
+              <div style="display:flex;align-items:center;gap:.4rem;">
+                <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem;color:var(--teal);">#{{ c.complaint_id }}</span>
+                <button onclick="copyId('{{ c.complaint_id }}', this)"
+                        title="Copy ID"
+                        style="background:none;border:1px solid #D5E8F0;border-radius:6px;
+                               padding:.15rem .35rem;cursor:pointer;color:var(--muted);
+                               font-size:.75rem;transition:all .2s;line-height:1;">
+                  <i class="bi bi-copy"></i>
+                </button>
+              </div>
             </td>
             <td style="padding:.85rem 1rem;font-size:.88rem;">{{ c.name }}</td>
             <td style="padding:.85rem 1rem;font-size:.88rem;">{{ c.ward }}</td>
             <td style="padding:.85rem 1rem;font-size:.85rem;color:var(--muted);">{{ c.area }}</td>
             <td style="padding:.85rem 1rem;font-size:.85rem;">{{ c.issue_type }}</td>
             <td style="padding:.85rem 1rem;font-size:.8rem;color:var(--muted);white-space:nowrap;">
-              {{ c.created_at.strftime('%d %b %Y') }}
+              {{ c.created_at[:10] }}
             </td>
             <td style="padding:.85rem 1rem;">
               <span class="status-badge {{ sclass }}">
@@ -128,6 +137,19 @@
 
 {% block scripts %}
 <script>
+  function copyId(id, btn) {
+    navigator.clipboard.writeText(id).then(() => {
+      const icon = btn.querySelector('i');
+      icon.className = 'bi bi-check2';
+      btn.style.color = 'var(--success)';
+      btn.style.borderColor = 'var(--success)';
+      setTimeout(() => {
+        icon.className = 'bi bi-copy';
+        btn.style.color = '';
+        btn.style.borderColor = '';
+      }, 1500);
+    });
+  }
   function filterTable(f) {
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
     document.querySelector(`[data-filter="${f}"]`).classList.add('active');
