@@ -72,7 +72,7 @@
         </div>
         <div class="col-12">
           <div style="font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;">Submitted On</div>
-          <div style="font-weight:400;">{{ complaint.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+          <div style="font-weight:400;">{{ complaint.created_at[:16] }}</div>
         </div>
       </div>
 
