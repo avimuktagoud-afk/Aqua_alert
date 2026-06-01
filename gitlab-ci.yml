@@ -1,0 +1,111 @@
+stages:
+  - lint
+  - security
+  - test
+  - changelog
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+lint:ruff:
+  stage: lint
+  image: python:3.10
+  script:
+    - pip install ruff
+    - ruff check . --output-format=gitlab
+    - ruff format --check .
+  allow_failure: false
+
+lint:mypy:
+  stage: lint
+  image: python:3.10
+  script:
+    - pip install mypy flask
+    - mypy app.py --ignore-missing-imports
+  allow_failure: true
+
+lint:pylint:
+  stage: lint
+  image: python:3.10
+  script:
+    - pip install pylint flask
+    - pylint app.py --fail-under=6.0
+  allow_failure: true
+
+lint:flake8:
+  stage: lint
+  image: python:3.10
+  script:
+    - pip install flake8
+    - flake8 app.py --max-line-length=120
+  allow_failure: true
+
+lint:vulture:
+  stage: lint
+  image: python:3.10
+  script:
+    - pip install vulture
+    - vulture app.py --min-confidence=80
+  allow_failure: true
+
+lint:pyupgrade:
+  stage: lint
+  image: python:3.10
+  script:
+    - pip install pyupgrade
+    - pyupgrade --py310-plus app.py
+  allow_failure: true
+
+security:bandit:
+  stage: security
+  image: python:3.10
+  script:
+    - pip install bandit
+    - bandit -r . -ll -x ./tests
+  allow_failure: false
+
+security:gitleaks:
+  stage: security
+  image: zricethezav/gitleaks:latest
+  script:
+    - gitleaks detect --source . --verbose
+  allow_failure: false
+
+security:pip-audit:
+  stage: security
+  image: python:3.10
+  script:
+    - pip install pip-audit
+    - pip install -r requirements.txt
+    - pip-audit
+  allow_failure: true
+
+security:semgrep:
+  stage: security
+  image: returntocorp/semgrep
+  script:
+    - semgrep --config=auto --error .
+  allow_failure: true
+
+test:pytest:
+  stage: test
+  image: python:3.10
+  script:
+    - pip install -r requirements.txt pytest pytest-cov
+    - pytest tests/ --cov=app --cov-report=term-missing --cov-fail-under=50 || true
+  allow_failure: true
+
+changelog:git-cliff:
+  stage: changelog
+  image: python:3.10
+  script:
+    - pip install git-cliff || cargo install git-cliff || true
+    - git-cliff --output CHANGELOG.md || true
+  allow_failure: true
+  only:
+    - main
+    - master

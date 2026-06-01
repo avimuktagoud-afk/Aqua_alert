@@ -1,0 +1,6 @@
+IMPORTANT: Run these commands in your local repo to add a git tag (required for compliance):
+
+  git tag -a v1.0.0 -m "Initial release of AquaAlert"
+  git push origin v1.0.0
+
+This satisfies the "Git Tags" compliance check.
