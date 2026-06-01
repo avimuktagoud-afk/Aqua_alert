@@ -20,16 +20,13 @@
       --dark:    #0D1B2A;
       --muted:   #5D7A8A;
     }
-
     * { margin:0; padding:0; box-sizing:border-box; }
-
     body {
       font-family: 'DM Sans', sans-serif;
       background: var(--bg);
       color: var(--dark);
       min-height: 100vh;
     }
-
     /* ── NAV ── */
     nav {
       background: var(--blue);
@@ -65,10 +62,8 @@
       color: var(--white);
       background: rgba(255,255,255,.12);
     }
-
     /* ── PAGE WRAPPER ── */
     .page { padding: 2.5rem 2rem; max-width: 1200px; margin: 0 auto; }
-
     /* ── HERO STRIP ── */
     .hero-strip {
       background: linear-gradient(135deg, var(--blue) 0%, #1A5276 100%);
@@ -97,7 +92,6 @@
       line-height: 1.1;
     }
     .hero-strip p { color: rgba(255,255,255,.75); font-size:1rem; margin-top:.5rem; }
-
     /* ── STAT CARDS ── */
     .stat-card {
       background: var(--white);
@@ -119,7 +113,6 @@
       color: var(--blue);
     }
     .stat-label { font-size: .85rem; color: var(--muted); margin-top:.3rem; }
-
     /* ── CARDS ── */
     .card-box {
       background: var(--white);
@@ -136,14 +129,12 @@
       margin-bottom: 1.5rem;
       display: flex; align-items: center; gap: .5rem;
     }
-
     /* ── WARD TABLE ── */
     .ward-row { display:flex; align-items:center; gap:1rem; margin-bottom:.8rem; }
     .ward-name { min-width:140px; font-weight:500; font-size:.9rem; color:var(--dark); }
     .ward-bar-wrap { flex:1; background:#E8F4F8; border-radius:30px; height:10px; overflow:hidden; }
     .ward-bar { height:100%; border-radius:30px; background:linear-gradient(90deg,var(--teal),var(--blue)); transition:width .6s; }
     .ward-count { min-width:40px; text-align:right; font-size:.85rem; font-weight:600; color:var(--blue); }
-
     /* ── STATUS BADGE ── */
     .status-badge {
       display:inline-flex; align-items:center; gap:.35rem;
@@ -154,7 +145,6 @@
     .s-assigned   { background:#EBF5FB; color:#1A5276; }
     .s-inprogress { background:#E8F8F5; color:#1E8449; }
     .s-resolved   { background:#EAFAF1; color:#1ABC9C; }
-
     /* ── FORM STYLES ── */
     .form-label { font-weight:500; font-size:.9rem; color:var(--blue); margin-bottom:.4rem; }
     .form-control, .form-select {
@@ -169,7 +159,6 @@
       box-shadow: 0 0 0 3px rgba(10,189,227,.15);
       outline:none;
     }
-
     /* ── BUTTONS ── */
     .btn-primary-custom {
       background: linear-gradient(135deg, var(--teal), var(--blue));
@@ -205,14 +194,12 @@
     .btn-outline-custom:hover {
       background: var(--blue); color:white;
     }
-
     /* ── ALERTS ── */
     .alert-success-custom {
       background: #EAFAF1; border-left:4px solid var(--success);
       color:#1E8449; padding:1rem 1.2rem; border-radius:10px;
       font-weight:500; margin-bottom:1.5rem;
     }
-
     /* ── TIMELINE ── */
     .timeline { position:relative; padding-left:2rem; }
     .timeline::before {
@@ -230,7 +217,6 @@
     .tl-dot.pending { background:#DDD; box-shadow:0 0 0 2px #DDD; }
     .tl-label { font-weight:600; font-size:.9rem; color:var(--dark); }
     .tl-sub { font-size:.8rem; color:var(--muted); }
-
     /* ── FOOTER ── */
     footer {
       background: var(--blue); color:rgba(255,255,255,.6);
@@ -248,10 +234,20 @@
     <i class="bi bi-droplet-fill drop"></i> AquaAlert
   </a>
   <div class="nav-links">
-    <a href="/"          {% if request.endpoint=='index'     %}class="active"{% endif %}>🗺 Heatmap</a>
-    <a href="/report"    {% if request.endpoint=='report'    %}class="active"{% endif %}>📋 Report</a>
-    <a href="/track"     {% if request.endpoint=='track'     %}class="active"{% endif %}>🔍 Track</a>
+    <a href="/"       {% if request.endpoint=='index'  %}class="active"{% endif %}>🗺 Heatmap</a>
+    <a href="/report" {% if request.endpoint=='report' %}class="active"{% endif %}>📋 Report</a>
+    <a href="/track"  {% if request.endpoint=='track'  %}class="active"{% endif %}>🔍 Track</a>
+    {% if session.get('admin_logged_in') %}
     <a href="/dashboard" {% if request.endpoint=='dashboard' %}class="active"{% endif %}>⚙️ Dashboard</a>
+    <a href="/logout" style="border:1.5px solid rgba(255,255,255,.3);margin-left:.3rem;">
+      <i class="bi bi-box-arrow-right me-1"></i>Logout
+    </a>
+    {% else %}
+    <a href="/login" {% if request.endpoint=='login' %}class="active"{% endif %}
+       style="border:1.5px solid rgba(255,255,255,.3);margin-left:.3rem;">
+      <i class="bi bi-shield-lock me-1"></i>Officer Login
+    </a>
+    {% endif %}
   </div>
 </nav>
 
