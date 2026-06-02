@@ -85,7 +85,7 @@
             <td style="padding:.85rem 1rem;font-size:.85rem;color:var(--muted);">{{ c.area }}</td>
             <td style="padding:.85rem 1rem;font-size:.85rem;">{{ c.issue_type }}</td>
             <td style="padding:.85rem 1rem;font-size:.8rem;color:var(--muted);white-space:nowrap;">
-              {{ c.created_at[:10] }}
+              {{ c.created_at.strftime('%d %b %Y') }}
             </td>
             <td style="padding:.85rem 1rem;">
               <span class="status-badge {{ sclass }}">
