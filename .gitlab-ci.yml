@@ -25,7 +25,8 @@ lint:pylint:
 
 lint:flake8:
   stage: lint
-  image: python:3.10
+  tags:
+    - swecha
   script:
     - pip install flake8
     - flake8 app.py --max-line-length=120
