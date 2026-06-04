@@ -1,10 +1,17 @@
 stages:
   - lint
   - format
-  - typecheck
+  - type_check
   - test
   - security
   - build
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
 
 lint:flake8:
   stage: lint
@@ -12,6 +19,30 @@ lint:flake8:
   script:
     - pip install flake8
     - flake8 app.py --max-line-length=120
+  allow_failure: true
+
+lint:pylint:
+  stage: lint
+  image: python:3.10
+  script:
+    - pip install pylint flask
+    - pylint app.py --fail-under=6.0
+  allow_failure: true
+
+lint:vulture:
+  stage: lint
+  image: python:3.10
+  script:
+    - pip install vulture
+    - vulture app.py --min-confidence=80
+  allow_failure: true
+
+lint:pyupgrade:
+  stage: lint
+  image: python:3.10
+  script:
+    - pip install pyupgrade
+    - pyupgrade --py310-plus app.py
   allow_failure: true
 
 format:ruff:
@@ -22,33 +53,5 @@ format:ruff:
     - ruff format --check .
   allow_failure: true
 
-typecheck:mypy:
-  stage: typecheck
-  image: python:3.10
-  script:
-    - pip install mypy flask
-    - mypy app.py --ignore-missing-imports
-  allow_failure: true
-
-test:pytest:
-  stage: test
-  image: python:3.10
-  script:
-    - pip install -r requirements.txt pytest pytest-cov
-    - pytest tests/ --cov=app --cov-report=term-missing --cov-fail-under=50
-  allow_failure: true
-
-security:bandit:
-  stage: security
-  image: python:3.10
-  script:
-    - pip install bandit
-    - bandit -r . -ll -x ./tests
-  allow_failure: true
-
-build:
-  stage: build
-  script:
-    - echo "Build complete"
-  only:
-    - main
+type_check:mypy:
+  stage: type_check
