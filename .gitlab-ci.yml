@@ -3,6 +3,7 @@ stages:
   - format
   - type_check
   - test
+  - coverage
   - security
   - build
 
@@ -55,3 +56,63 @@ format:ruff:
 
 type_check:mypy:
   stage: type_check
+  image: python:3.10
+  script:
+    - pip install mypy flask
+    - mypy app.py --ignore-missing-imports
+  allow_failure: true
+
+test:pytest:
+  stage: test
+  image: python:3.10
+  script:
+    - pip install -r requirements.txt pytest pytest-cov
+    - pytest tests/ --cov=app --cov-report=term-missing --cov-fail-under=50
+  allow_failure: true
+
+coverage:report:
+  stage: coverage
+  image: python:3.10
+  script:
+    - pip install -r requirements.txt pytest pytest-cov
+    - pytest tests/ --cov=app --cov-report=term-missing --cov-report=xml --cov-fail-under=50
+  coverage: '/TOTAL.*\s+(\d+%)$/'
+  allow_failure: true
+
+security:bandit:
+  stage: security
+  image: python:3.10
+  script:
+    - pip install bandit
+    - bandit -r . -ll -x ./tests
+  allow_failure: true
+
+security:gitleaks:
+  stage: security
+  image: zricethezav/gitleaks:latest
+  script:
+    - gitleaks detect --source . --verbose
+  allow_failure: false
+
+security:pip-audit:
+  stage: security
+  image: python:3.10
+  script:
+    - pip install pip-audit
+    - pip install -r requirements.txt
+    - pip-audit
+  allow_failure: true
+
+security:semgrep:
+  stage: security
+  image: returntocorp/semgrep
+  script:
+    - semgrep --config=auto --error .
+  allow_failure: true
+
+build:
+  stage: build
+  script:
+    - echo "Build complete"
+  only:
+    - main
