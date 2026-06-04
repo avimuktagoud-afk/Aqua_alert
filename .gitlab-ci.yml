@@ -8,6 +8,7 @@ stages:
 
 lint:flake8:
   stage: lint
+  image: python:3.10
   script:
     - pip install flake8
     - flake8 app.py --max-line-length=120
@@ -15,6 +16,7 @@ lint:flake8:
 
 format:ruff:
   stage: format
+  image: python:3.10
   script:
     - pip install ruff
     - ruff format --check .
@@ -22,6 +24,7 @@ format:ruff:
 
 typecheck:mypy:
   stage: typecheck
+  image: python:3.10
   script:
     - pip install mypy flask
     - mypy app.py --ignore-missing-imports
@@ -29,6 +32,7 @@ typecheck:mypy:
 
 test:pytest:
   stage: test
+  image: python:3.10
   script:
     - pip install -r requirements.txt pytest pytest-cov
     - pytest tests/ --cov=app --cov-report=term-missing --cov-fail-under=50
@@ -36,6 +40,7 @@ test:pytest:
 
 security:bandit:
   stage: security
+  image: python:3.10
   script:
     - pip install bandit
     - bandit -r . -ll -x ./tests
