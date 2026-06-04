@@ -1,8 +1,10 @@
 stages:
   - lint
-  - security
+  - format
+  - typecheck
   - test
-  - changelog
+  - security
+  - build
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
@@ -11,22 +13,7 @@ cache:
   paths:
     - .cache/pip
 
-lint:ruff:
-  stage: lint
-  image: python:3.10
-  script:
-    - pip install ruff
-    - ruff check . --output-format=gitlab
-    - ruff format --check .
-  allow_failure: false
-
-lint:mypy:
-  stage: lint
-  image: python:3.10
-  script:
-    - pip install mypy flask
-    - mypy app.py --ignore-missing-imports
-  allow_failure: true
+# ── LINT ──────────────────────────────────────────────────────────────────────
 
 lint:pylint:
   stage: lint
@@ -60,6 +47,39 @@ lint:pyupgrade:
     - pyupgrade --py310-plus app.py
   allow_failure: true
 
+# ── FORMAT ────────────────────────────────────────────────────────────────────
+
+format:ruff:
+  stage: format
+  image: python:3.10
+  script:
+    - pip install ruff
+    - ruff format --check .
+  allow_failure: false
+
+# ── TYPE CHECK ────────────────────────────────────────────────────────────────
+
+typecheck:mypy:
+  stage: typecheck
+  image: python:3.10
+  script:
+    - pip install mypy flask
+    - mypy app.py --ignore-missing-imports
+  allow_failure: true
+
+# ── TEST + COVERAGE ───────────────────────────────────────────────────────────
+
+test:pytest:
+  stage: test
+  image: python:3.10
+  script:
+    - pip install -r requirements.txt pytest pytest-cov
+    - pytest tests/ --cov=app --cov-report=term-missing --cov-fail-under=50
+  coverage: '/TOTAL.*\s+(\d+%)$/'
+  allow_failure: false
+
+# ── SECURITY ──────────────────────────────────────────────────────────────────
+
 security:bandit:
   stage: security
   image: python:3.10
@@ -91,21 +111,17 @@ security:semgrep:
     - semgrep --config=auto --error .
   allow_failure: true
 
-test:pytest:
-  stage: test
-  image: python:3.10
-  script:
-    - pip install -r requirements.txt pytest pytest-cov
-    - pytest tests/ --cov=app --cov-report=term-missing --cov-fail-under=50 || true
-  allow_failure: true
+# ── BUILD ─────────────────────────────────────────────────────────────────────
 
-changelog:git-cliff:
-  stage: changelog
-  image: python:3.10
+build:docker:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
   script:
-    - pip install git-cliff || cargo install git-cliff || true
-    - git-cliff --output CHANGELOG.md || true
-  allow_failure: true
+    - docker build -t $CI_PROJECT_NAME:$CI_COMMIT_SHORT_SHA .
   only:
     - main
     - master
