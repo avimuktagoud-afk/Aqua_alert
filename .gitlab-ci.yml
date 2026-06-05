@@ -9,6 +9,8 @@ stages:
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  GIT_DEPTH: "0"
+  GIT_FETCH_EXTRA_FLAGS: "--tags"
 
 cache:
   paths:
