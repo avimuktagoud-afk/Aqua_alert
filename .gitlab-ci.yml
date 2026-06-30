@@ -1,4 +1,4 @@
-kstages:
+stages:
   - lint
   - format
   - type_check
