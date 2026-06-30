@@ -1,0 +1,9 @@
+ruff
+mypy
+pytest
+pytest-cov
+flask
+fastapi
+uvicorn
+requests
+

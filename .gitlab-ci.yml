@@ -1,4 +1,4 @@
-stages:
+kstages:
   - lint
   - format
   - type_check
@@ -6,12 +6,10 @@ stages:
   - coverage
 
 default:
-  image: python:3.11
   before_script:
     - python3 --version
-    - pip install --upgrade pip
-    - pip install -r requirements.txt || pip install -r backend/requirements.txt
-    - pip install ruff mypy pytest pytest-cov
+    - python3 -m pip install --upgrade pip
+    - python3 -m pip install ruff mypy pytest pytest-cov
 
 lint:
   stage: lint
